@@ -121,6 +121,27 @@ Run Local Server with 4 players:
 - [ ] No unbounded loops or event connection leaks exist.
 - [ ] Four-player test maintains acceptable frame time and memory.
 
+### Waiver: 4-player multiplayer test
+
+Status: **SKIPPED by owner decision** on 2026-12-26.
+
+Skipped scope:
+
+- Concurrent pedestal steal race.
+- Simultaneous digging cooldown behaviour.
+- Player-leave during steal/save.
+- Mobile navigation with multiple avatars.
+
+Accepted risk:
+
+- Concurrency bugs in `StealingService` remain unverified.
+- Pedestal ownership handover across two sessions is unverified.
+
+Required before public release:
+
+- [ ] Re-run the 4-player test before the public release gate.
+- [ ] Keep the experience in private/limited audience until it passes.
+
 ## 8. Release evidence
 
 Record:
@@ -145,7 +166,7 @@ Release is **GO** only when all are true:
 - [ ] No critical/high security findings remain.
 - [ ] DataStore load/save passes on the published test place.
 - [ ] Receipt idempotency passes.
-- [ ] Four-player race tests pass.
+- [ ] Four-player race tests pass, or an explicit owner waiver is recorded above.
 - [ ] Mobile/low-end smoke test passes.
 - [ ] Monetization IDs are final.
 - [ ] Rollback plan is documented.
