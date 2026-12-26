@@ -32,6 +32,13 @@ if not artifactFound then
 	artifactFound.Parent = events
 end
 
+local sellAllRequest = events:FindFirstChild("SellAllRequest")
+if not sellAllRequest then
+	sellAllRequest = Instance.new("RemoteEvent")
+	sellAllRequest.Name = "SellAllRequest"
+	sellAllRequest.Parent = events
+end
+
 local requestInventory = events:FindFirstChild("RequestInventory")
 if not requestInventory then
 	requestInventory = Instance.new("RemoteFunction")
@@ -57,6 +64,16 @@ local function getDigZonePosition(): Vector3?
 	return nil
 end
 
+local function isNearShop(player: Player): boolean
+	local map = Workspace:FindFirstChild("Map")
+	local shop = map and map:FindFirstChild("Shop")
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not shop or not shop:IsA("BasePart") or not root or not root:IsA("BasePart") then
+		return false
+	end
+	return (root.Position - shop.Position).Magnitude <= 20
+end
+
 local function isWithinDigRange(player: Player): boolean
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -75,6 +92,25 @@ end
 	local profile = getProfile(player)
 	return profile:Serialize()
 end
+
+(sellAllRequest :: RemoteEvent).OnServerEvent:Connect(function(player: Player)
+	if not isNearShop(player) then
+		return
+	end
+	local profile = getProfile(player)
+	local sold = 0
+	local total = 0
+	for index = #profile.Inventory, 1, -1 do
+		local relic = profile.Inventory[index]
+		total += relic:CalculateFinalValue()
+		table.remove(profile.Inventory, index)
+		sold += 1
+	end
+	profile.Coins += total
+	if sold > 0 then
+		artifactFound:FireClient(player, { Name = "Sold Common Relics", Rarity = "SHOP", Mutation = "", Sold = sold }, profile.Coins, profile:GetInventoryCount())
+	end
+end)
 
 local function createRelic(player: Player): Relic.Relic
 	local rarity = RNGCalculator.rollRarity()
@@ -95,6 +131,7 @@ local function createRelic(player: Player): Relic.Relic
 		Weight = random:NextNumber(ExcavationConfig.WeightMin, ExcavationConfig.WeightMax),
 		Mutation = RNGCalculator.rollMutation(),
 		OwnerId = player.UserId,
+		IndexId = definition.Id,
 	})
 end
 

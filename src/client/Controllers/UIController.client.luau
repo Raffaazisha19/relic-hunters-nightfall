@@ -14,6 +14,8 @@ local events = ReplicatedStorage:WaitForChild("Events")
 local artifactFound = events:WaitForChild("ArtifactFound") :: RemoteEvent
 local phaseChanged = events:WaitForChild("PhaseChanged") :: RemoteEvent
 local requestInventory = events:WaitForChild("RequestInventory") :: RemoteFunction
+local digRequest = events:WaitForChild("DigRequest") :: RemoteEvent
+local sellAllRequest = events:WaitForChild("SellAllRequest") :: RemoteEvent
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "RelicHuntersHUD"
@@ -23,7 +25,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local topBar = Instance.new("Frame")
 topBar.Name = "TopBar"
-topBar.Position = UDim2.fromOffset(16, 16)
+topBar.Position = UDim2.fromOffset(16, 92)
 topBar.Size = UDim2.fromOffset(360, 86)
 topBar.BackgroundColor3 = UIConfig.PanelColor
 topBar.BackgroundTransparency = 0.08
@@ -69,7 +71,7 @@ statsLabel.Parent = topBar
 local indexButton = Instance.new("TextButton")
 indexButton.Name = "IndexButton"
 indexButton.AnchorPoint = Vector2.new(1, 0)
-indexButton.Position = UDim2.new(1, -16, 0, 16)
+indexButton.Position = UDim2.new(1, -16, 0, 92)
 indexButton.Size = UDim2.fromOffset(130, 42)
 indexButton.BackgroundColor3 = UIConfig.AccentColor
 indexButton.TextColor3 = UIConfig.PanelColor
@@ -81,6 +83,45 @@ indexButton.Parent = gui
 local buttonCorner = Instance.new("UICorner")
 buttonCorner.CornerRadius = UDim.new(0, 10)
 buttonCorner.Parent = indexButton
+
+local actionBar = Instance.new("Frame")
+actionBar.Name = "ActionBar"
+actionBar.AnchorPoint = Vector2.new(1, 1)
+actionBar.Position = UDim2.new(1, -16, 1, -16)
+actionBar.Size = UDim2.fromOffset(300, 52)
+actionBar.BackgroundTransparency = 1
+actionBar.Parent = gui
+
+local actionLayout = Instance.new("UIListLayout")
+actionLayout.FillDirection = Enum.FillDirection.Horizontal
+actionLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+actionLayout.Padding = UDim.new(0, 8)
+actionLayout.Parent = actionBar
+
+local function actionButton(name: string, text: string, color: Color3): TextButton
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Size = UDim2.fromOffset(140, 52)
+	button.BackgroundColor3 = color
+	button.TextColor3 = UIConfig.PanelColor
+	button.Text = text
+	button.TextSize = 16
+	button.Font = Enum.Font.GothamBold
+	button.Parent = actionBar
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = button
+	return button
+end
+
+local digButton = actionButton("DigButton", "DIG", UIConfig.HighlightColor)
+local sellButton = actionButton("SellButton", "SELL ALL", UIConfig.ShopColor)
+digButton.Activated:Connect(function()
+	digRequest:FireServer("DigZone")
+end)
+sellButton.Activated:Connect(function()
+	sellAllRequest:FireServer()
+end)
 
 local notification = Instance.new("TextLabel")
 notification.Name = "Notification"

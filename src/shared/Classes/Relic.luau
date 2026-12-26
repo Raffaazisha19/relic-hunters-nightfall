@@ -10,6 +10,7 @@ export type RelicData = {
 	Weight: number,
 	Mutation: string,
 	OwnerId: number,
+	IndexId: string?,
 }
 
 export type Relic = RelicData & {
@@ -39,6 +40,7 @@ function Relic.new(data: RelicData): Relic
 		Weight = data.Weight,
 		Mutation = data.Mutation,
 		OwnerId = data.OwnerId,
+		IndexId = data.IndexId,
 	}, Relic) :: Relic
 end
 
@@ -65,6 +67,7 @@ function Relic:Serialize(): RelicData
 		Weight = self.Weight,
 		Mutation = self.Mutation,
 		OwnerId = self.OwnerId,
+		IndexId = self.IndexId,
 	}
 end
 

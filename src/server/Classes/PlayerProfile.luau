@@ -51,7 +51,7 @@ function PlayerProfile.new(player: Player?, savedData: SavedProfile?): PlayerPro
 end
 
 function PlayerProfile:AddRelic(relic: Relic.Relic): boolean
-	self:UnlockIndex(relic.Id)
+	self:UnlockIndex(relic.IndexId or relic.Id)
 
 	if relic.Rarity == "Common" then
 		self.Coins += relic:CalculateFinalValue()

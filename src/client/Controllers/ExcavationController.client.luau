@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local events = ReplicatedStorage:WaitForChild("Events")
 local digRequest = events:WaitForChild("DigRequest") :: RemoteEvent
 local artifactFound = events:WaitForChild("ArtifactFound") :: RemoteEvent
+local sellAllRequest = events:WaitForChild("SellAllRequest") :: RemoteEvent
 
 local function digAction(_actionName: string, inputState: Enum.UserInputState): Enum.ContextActionResult
 	if inputState == Enum.UserInputState.Begin then
